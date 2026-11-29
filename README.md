@@ -13,3 +13,6 @@ https://drive.google.com/file/d/1pFiI1-fOdS9x15_Biz2kW3jcVaGfSX4C/view?usp=drive
 
 hafta4
 https://drive.google.com/file/d/1EoeWixpF00tkAAUy-cCcIYdhBIT2pxnT/view?usp=sharing
+
+hafta5
+https://drive.google.com/file/d/1J1Tt_HPW7b6VuNCEq7jmJN0yiiSlxkWn/view?usp=drive_link
