@@ -20,17 +20,19 @@
 
     <main>
         <h2>Bana Ulaşın</h2>
-        <p>E-posta adresim: ornek@ogrenci.ankara.edu.tr</p>
+        <p>E-posta adresim: <a href="mailto:ornek@ogrenci.ankara.edu.tr">ornek@ogrenci.ankara.edu.tr</a></p>
 
-        <form>
-            <label>Adınız:</label><br>
-            <input type="text" name="ad" style="width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 15px; border-radius: 5px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);"><br>
+        <form id="contact-form" novalidate>
+            <label for="ad">Adınız:</label><br>
+            <input type="text" id="ad" name="ad" class="form-control" placeholder="Adınızı yazın"><br>
 
-            <label>Mesajınız:</label><br>
-            <textarea name="mesaj" rows="4" style="width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 15px; border-radius: 5px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);"></textarea><br>
+            <label for="mesaj">Mesajınız:</label><br>
+            <textarea id="mesaj" name="mesaj" rows="4" class="form-control" placeholder="Mesajınızı yazın"></textarea><br>
 
             <button type="submit" class="btn">Gönder</button>
         </form>
+
+        <div id="form-status" class="status-box" role="status" aria-live="polite"></div>
     </main>
 
     <script>
@@ -47,6 +49,43 @@
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
         }
+
+        const contactForm = document.getElementById('contact-form');
+        const adInput = document.getElementById('ad');
+        const mesajInput = document.getElementById('mesaj');
+        const statusBox = document.getElementById('form-status');
+        const recipientEmail = 'ornek@ogrenci.ankara.edu.tr';
+
+        contactForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const ad = adInput.value.trim();
+            const mesaj = mesajInput.value.trim();
+
+            if (!ad || !mesaj) {
+                statusBox.className = 'status-box status-error show';
+                statusBox.innerHTML = 'Lütfen hem <strong>Adınız</strong> hem de <strong>Mesajınız</strong> alanını doldurun.';
+                if (!ad) {
+                    adInput.focus();
+                } else {
+                    mesajInput.focus();
+                }
+                return;
+            }
+
+            const subject = encodeURIComponent(`Web Sitesi İletişim: ${ad}`);
+            const body = encodeURIComponent(`Ad: ${ad}\n\nMesaj:\n${mesaj}`);
+            const mailtoLink = `mailto:${recipientEmail}?subject=${subject}&body=${body}`;
+
+            statusBox.className = 'status-box status-success show';
+            statusBox.innerHTML = `
+                <p><strong>Mesajınız hazırlandı / başarıyla iletildi.</strong> E-posta uygulamanız otomatik açılmazsa aşağıdaki bağlantıyı kullanabilirsiniz:</p>
+                <a class="mailto-link" href="${mailtoLink}">E-posta İstemcisinde Aç</a>
+            `;
+
+            window.location.href = mailtoLink;
+            contactForm.reset();
+        });
     </script>
 </body>
 </html>

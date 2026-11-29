@@ -83,6 +83,88 @@ main {
     transition: background-color 0.3s ease;
 }
 
+main a {
+    color: #00adb5;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #00adb5;
+    box-shadow: 0 0 0 3px rgba(0, 173, 181, 0.2);
+}
+
+.btn {
+    background-color: #00adb5;
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+    background-color: #008c93;
+    transform: translateY(-1px);
+}
+
+.status-box {
+    display: none;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    line-height: 1.5;
+}
+
+.status-box.show {
+    display: block;
+}
+
+.status-box p {
+    margin: 0 0 8px 0;
+}
+
+.status-box p:last-child {
+    margin-bottom: 0;
+}
+
+.status-success {
+    background-color: rgba(0, 173, 181, 0.14);
+    border-color: #00adb5;
+    color: var(--text-color);
+}
+
+.status-error {
+    background-color: rgba(220, 53, 69, 0.14);
+    border-color: #dc3545;
+    color: var(--text-color);
+}
+
+.mailto-link {
+    display: inline-block;
+    margin-top: 4px;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
 .intro-container {
     display: flex;
     align-items: center;
@@ -121,7 +203,6 @@ main {
     font-size: 16px;
 }
 
-/* --- Instagram Tarzı Açılır Pencere (Modal) ve Kapatma Tuşu --- */
 .modal {
     display: none;
     position: fixed;
