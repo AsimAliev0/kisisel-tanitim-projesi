@@ -16,3 +16,6 @@ https://drive.google.com/file/d/1EoeWixpF00tkAAUy-cCcIYdhBIT2pxnT/view?usp=shari
 
 hafta5
 https://drive.google.com/file/d/1J1Tt_HPW7b6VuNCEq7jmJN0yiiSlxkWn/view?usp=drive_link
+
+hafta6
+https://drive.google.com/file/d/1JGqJZlrAjApa92rSPnbCPx7S4O9ZpqHJ/view?usp=sharing
