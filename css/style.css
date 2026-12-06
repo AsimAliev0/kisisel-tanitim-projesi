@@ -2,22 +2,22 @@
     --bg-color: #f4f4f9;
     --text-color: #222;
     --main-bg: #ffffff;
-    --header-bg: #222831;
-    --nav-bg: #333;
+    --header-bg: rgba(34, 40, 49, 0.85); /* Cam efekti için yarı şeffaf */
+    --nav-bg: rgba(51, 51, 51, 0.85);     /* Cam efekti için yarı şeffaf */
     --card-bg: #ffffff;
-    --card-shadow: rgba(0, 0, 0, 0.05);
-    --border-color: #ddd;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* Daha derinlikli gölge */
+    --border-color: rgba(221, 221, 221, 0.6);
 }
 
 [data-theme="dark"] {
     --bg-color: #121212;
     --text-color: #e0e0e0;
     --main-bg: #1e1e1e;
-    --header-bg: #1a1a1a;
-    --nav-bg: #252525;
+    --header-bg: rgba(26, 26, 26, 0.85);   /* Karanlık mod cam efekti */
+    --nav-bg: rgba(37, 37, 37, 0.85);       /* Karanlık mod cam efekti */
     --card-bg: #242424;
-    --card-shadow: rgba(0, 0, 0, 0.4);
-    --border-color: #333;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Karanlık mod derin gölge */
+    --border-color: rgba(51, 51, 51, 0.8);
 }
 
 body {
@@ -31,27 +31,37 @@ body {
 
 header {
     background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: white;
     padding: 20px 40px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border-color);
 }
 
 nav {
     background-color: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     padding: 15px 20px;
     text-align: right;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 15px;
+    border-bottom: 1px solid var(--border-color);
 }
 
 nav a {
     color: white;
     text-decoration: none;
     font-weight: bold;
+    transition: color 0.2s ease;
 }
 
 nav a:hover {
@@ -73,14 +83,28 @@ nav a:hover {
     background: rgba(255, 255, 255, 0.25);
 }
 
+/* Akıcı Geçiş ve Belirme Animasyonu (Fade-in & Slide-up) */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 main {
     background-color: var(--main-bg);
     padding: 30px;
     margin: 30px auto;
     max-width: 800px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px var(--card-shadow);
-    transition: background-color 0.3s ease;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    animation: fadeIn 0.5s ease-out forwards;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border-color);
 }
 
 main a {
@@ -92,7 +116,7 @@ main a {
     padding: 10px 12px;
     margin-top: 5px;
     margin-bottom: 15px;
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid var(--border-color);
     background: var(--card-bg);
     color: var(--text-color);
@@ -113,7 +137,7 @@ main a {
     color: #ffffff;
     border: none;
     padding: 10px 22px;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
@@ -172,11 +196,11 @@ main a {
     gap: 30px;
     background: var(--card-bg);
     max-width: 800px;
-    margin: 50px auto;
-    padding: 40px;
+    margin: 0 auto;
+    padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px var(--card-shadow);
-    transition: background-color 0.3s ease;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
 }
 
 .profile-img {
@@ -259,4 +283,26 @@ main a {
 .modal-close:hover {
     background: rgba(255, 255, 255, 0.4);
     transform: scale(1.1);
+}
+
+.card {
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.skill-list {
+    list-style-type: square;
+    padding-left: 20px;
+    line-height: 1.8;
+    font-size: 17px;
 }
