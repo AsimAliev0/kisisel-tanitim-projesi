@@ -13,6 +13,7 @@
             <a href="index.html">Ana Sayfa</a>
             <a href="hakkimda.html">Hakkımda</a>
             <a href="yetenekler.html">Yeteneklerim</a>
+            <a href="projeler.html">Projelerim</a>
             <a href="iletisim.html">İletişim</a>
             <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
         </nav>
@@ -20,12 +21,15 @@
 
     <main>
         <h2>Bildiğim Diller ve Teknolojiler</h2>
-        <ul class="skill-list">
-            <li>C Programlama</li>
-            <li>Python</li>
-            <li>HTML5</li>
-            <li>CSS3</li>
-        </ul>
+        <div id="skill-filters" class="filter-group">
+            <button type="button" class="filter-btn active" data-filter="Tümü">Tümü</button>
+            <button type="button" class="filter-btn" data-filter="Programlama">Programlama</button>
+            <button type="button" class="filter-btn" data-filter="Web">Web</button>
+        </div>
+
+        <div id="skills-container" class="skills-grid"></div>
+
+        <div id="skill-detail-panel" class="card skill-detail-panel"></div>
     </main>
 
     <script>
@@ -42,6 +46,121 @@
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
         }
+
+        const skills = [
+            {
+                id: "c",
+                name: "C Programlama",
+                group: "Programlama",
+                levelName: "Orta Seviye",
+                percent: 75,
+                usage: "Algoritmalar, bellek yönetimi ve temel sistem mantığı",
+                note: "Pointer, dizi, yapı (struct) ve dosya işlemleri konularında pratikler yapıyorum. Temel algoritma problemlerini C ile çözmek programlama mantığını güçlendiriyor.",
+                sampleProject: "Öğrenci Not ve Ortalama Hesaplayıcı"
+            },
+            {
+                id: "python",
+                name: "Python",
+                group: "Programlama",
+                levelName: "Orta Seviye",
+                percent: 80,
+                usage: "Otomasyon, veri işleme ve hızlı prototipleme",
+                note: "Temiz sözdizimi sayesinde veri yapıları, dosya okuma/yazma ve yardımcı araçlar geliştirirken sıkça tercih ettiğim dil.",
+                sampleProject: "Kişisel Harcama ve Bütçe Takip Aracı"
+            },
+            {
+                id: "html5",
+                name: "HTML5",
+                group: "Web",
+                levelName: "İyi Seviye",
+                percent: 85,
+                usage: "Anlamsal sayfa yapısı, formlar ve erişilebilirlik",
+                note: "Semantik etiketler, form yapıları ve temiz doküman hiyerarşisiyle web sayfalarının iskeletini oluşturuyorum.",
+                sampleProject: "Kişisel Portföy Web Sitesi"
+            },
+            {
+                id: "css3",
+                name: "CSS3",
+                group: "Web",
+                levelName: "İyi Seviye",
+                percent: 78,
+                usage: "Grid/Flexbox düzenleri, tema değişkenleri ve animasyonlar",
+                note: "CSS değişkenleri, açık/koyu tema geçişleri, kart düzenleri ve geçiş animasyonlarıyla arayüzleri şekillendiriyorum.",
+                sampleProject: "Kişisel Portföy Web Sitesi"
+            }
+        ];
+
+        const skillsContainer = document.getElementById('skills-container');
+        const skillDetailPanel = document.getElementById('skill-detail-panel');
+        const skillFilterButtons = document.querySelectorAll('#skill-filters .filter-btn');
+
+        let activeSkillFilter = 'Tümü';
+        let selectedSkillId = skills[0].id;
+
+        function renderSkills() {
+            const filteredSkills = activeSkillFilter === 'Tümü'
+                ? skills
+                : skills.filter(s => s.group === activeSkillFilter);
+
+            if (!filteredSkills.some(s => s.id === selectedSkillId) && filteredSkills.length > 0) {
+                selectedSkillId = filteredSkills[0].id;
+            }
+
+            skillsContainer.innerHTML = filteredSkills.map(skill => {
+                const isSelected = skill.id === selectedSkillId;
+                return `
+                    <div class="card skill-card ${isSelected ? 'selected' : ''}" onclick="selectSkill('${skill.id}')">
+                        <div class="skill-header">
+                            <h3>${skill.name}</h3>
+                            <span class="badge">${skill.levelName}</span>
+                        </div>
+                        <p class="skill-usage">${skill.usage}</p>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${skill.percent}%;"></div>
+                        </div>
+                        <div class="skill-meta">
+                            <span>Seviye Oranı</span>
+                            <strong>%${skill.percent}</strong>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderSkillDetail();
+        }
+
+        function renderSkillDetail() {
+            const current = skills.find(s => s.id === selectedSkillId);
+            if (!current) {
+                skillDetailPanel.innerHTML = '<p>Gösterilecek yetenek bulunamadı.</p>';
+                return;
+            }
+
+            skillDetailPanel.innerHTML = `
+                <div class="skill-detail-top">
+                    <h3>${current.name} — Notlar ve Örnek Proje</h3>
+                    <span class="badge">${current.levelName} (%${current.percent})</span>
+                </div>
+                <p>${current.note}</p>
+                <p class="sample-project-line"><strong>Örnek Proje:</strong> ${current.sampleProject}</p>
+            `;
+        }
+
+        function selectSkill(skillId) {
+            selectedSkillId = skillId;
+            renderSkills();
+        }
+
+        skillFilterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                skillFilterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeSkillFilter = btn.getAttribute('data-filter');
+                renderSkills();
+            });
+        });
+
+        renderSkills();
     </script>
 </body>
 </html>

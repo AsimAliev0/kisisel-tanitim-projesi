@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Projelerim</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Projelerim</h1>
+        <nav>
+            <a href="index.html">Ana Sayfa</a>
+            <a href="hakkimda.html">Hakkımda</a>
+            <a href="yetenekler.html">Yeteneklerim</a>
+            <a href="projeler.html">Projelerim</a>
+            <a href="iletisim.html">İletişim</a>
+            <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Geliştirdiğim Projeler</h2>
+        <div id="project-filters" class="filter-group">
+            <button class="filter-btn active" data-category="Tümü">Tümü</button>
+            <button class="filter-btn" data-category="C">C</button>
+            <button class="filter-btn" data-category="Python">Python</button>
+            <button class="filter-btn" data-category="Web">Web</button>
+        </div>
+
+        <div id="projects-grid" class="card-grid"></div>
+    </main>
+
+    <div id="project-detail-modal" class="detail-modal" aria-hidden="true">
+        <div class="detail-modal-box">
+            <button type="button" id="close-project-modal" class="detail-close-btn">&times;</button>
+            <span id="modal-project-badge" class="badge"></span>
+            <h3 id="modal-project-title"></h3>
+            <p id="modal-project-summary"></p>
+            <div id="modal-project-tech" class="tech-tags"></div>
+            <p id="modal-project-notes" class="detail-notes"></p>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+
+        const projects = [
+            {
+                id: 1,
+                title: "Öğrenci Not ve Ortalama Hesaplayıcı",
+                category: "C",
+                shortDesc: "Terminal üzerinden ders notlarını kaydedip GNO ve harf notu hesaplayan uygulama.",
+                tech: ["C", "Struct", "Dosya İşlemleri"],
+                details: "Pointer ve dinamik bellek yönetimi kullanılarak geliştirildi. Ders kayıtları metin dosyasında saklanır ve dönem sonu ortalaması otomatik hesaplanır."
+            },
+            {
+                id: 2,
+                title: "Kişisel Harcama ve Bütçe Takip Aracı",
+                category: "Python",
+                shortDesc: "Gelir ve gider kayıtlarını kategorilere göre analiz eden Python betiği.",
+                tech: ["Python", "JSON", "CLI"],
+                details: "Kullanıcının aylık harcamalarını JSON dosyasında tutar, kategori bazlı toplamları listeler ve bütçe sınırlarını kontrol eder."
+            },
+            {
+                id: 3,
+                title: "Kişisel Portföy Web Sitesi",
+                category: "Web",
+                shortDesc: "Açık/koyu tema destekli, modern ve sade kişisel tanıtım sitesi.",
+                tech: ["HTML5", "CSS3", "JavaScript"],
+                details: "CSS değişkenleri, cam efekti yüzeyler ve etkileşimli arayüz bileşenleriyle tasarlanan çok sayfalı web projesi."
+            },
+            {
+                id: 4,
+                title: "Matris İşlemleri ve Doğrusal Sistem Çözücü",
+                category: "C",
+                shortDesc: "Matris çarpımı, transpoz ve temel lineer cebir işlemleri sunan program.",
+                tech: ["C", "Diziler", "Algoritmalar"],
+                details: "Farklı boyutlardaki matrisler için hata kontrolü yapan ve adım adım sonuç üreten algoritma çalışması."
+            },
+            {
+                id: 5,
+                title: "Görev ve Çalışma Süresi Planlayıcı",
+                category: "Python",
+                shortDesc: "Günlük çalışma hedeflerini ve tamamlanan görevleri takip eden araç.",
+                tech: ["Python", "Datetime", "Modüler Tasarım"],
+                details: "Günlük çalışma oturumlarını kaydeder, tamamlanma yüzdesini gösterir ve haftalık özet çıkarır."
+            }
+        ];
+
+        const projectsGrid = document.getElementById('projects-grid');
+        const filterButtons = document.querySelectorAll('#project-filters .filter-btn');
+        const detailModal = document.getElementById('project-detail-modal');
+        const closeModalBtn = document.getElementById('close-project-modal');
+        const modalBadge = document.getElementById('modal-project-badge');
+        const modalTitle = document.getElementById('modal-project-title');
+        const modalSummary = document.getElementById('modal-project-summary');
+        const modalTech = document.getElementById('modal-project-tech');
+        const modalNotes = document.getElementById('modal-project-notes');
+
+        let activeCategory = 'Tümü';
+
+        function renderProjects() {
+            const filtered = activeCategory === 'Tümü'
+                ? projects
+                : projects.filter(item => item.category === activeCategory);
+
+            projectsGrid.innerHTML = filtered.map(project => `
+                <article class="card project-card">
+                    <div class="card-top">
+                        <span class="badge">${project.category}</span>
+                    </div>
+                    <h3>${project.title}</h3>
+                    <p>${project.shortDesc}</p>
+                    <div class="tech-tags">
+                        ${project.tech.map(t => `<span class="tech-tag">${t}</span>`).join('')}
+                    </div>
+                    <button type="button" class="btn btn-sm" onclick="openProjectModal(${project.id})">Detayları Gör</button>
+                </article>
+            `).join('');
+        }
+
+        function openProjectModal(projectId) {
+            const project = projects.find(item => item.id === projectId);
+            if (!project) return;
+
+            modalBadge.textContent = project.category;
+            modalTitle.textContent = project.title;
+            modalSummary.textContent = project.shortDesc;
+            modalTech.innerHTML = project.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
+            modalNotes.textContent = project.details;
+
+            detailModal.classList.add('open');
+            detailModal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeProjectModal() {
+            detailModal.classList.remove('open');
+            detailModal.setAttribute('aria-hidden', 'true');
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCategory = btn.getAttribute('data-category');
+                renderProjects();
+            });
+        });
+
+        closeModalBtn.addEventListener('click', closeProjectModal);
+
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) {
+                closeProjectModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && detailModal.classList.contains('open')) {
+                closeProjectModal();
+            }
+        });
+
+        renderProjects();
+    </script>
+</body>
+</html>
