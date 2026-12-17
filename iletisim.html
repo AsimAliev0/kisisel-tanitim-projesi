@@ -36,21 +36,8 @@
         <div id="form-status" class="status-box" role="status" aria-live="polite"></div>
     </main>
 
+    <script src="js/workspace.js"></script>
     <script>
-        function toggleTheme() {
-            const html = document.documentElement;
-            if (html.getAttribute('data-theme') === 'dark') {
-                html.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-            } else {
-                html.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
-
         const contactForm = document.getElementById('contact-form');
         const adInput = document.getElementById('ad');
         const mesajInput = document.getElementById('mesaj');

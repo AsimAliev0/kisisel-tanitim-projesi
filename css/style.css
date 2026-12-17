@@ -539,3 +539,280 @@ main a {
 .sample-project-line {
     margin-bottom: 0;
 }
+
+.ws-launcher {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 10001;
+    background-color: #00adb5;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.ws-launcher:hover {
+    background-color: #008c93;
+    transform: translateY(-2px);
+}
+
+.ws-drawer {
+    display: none;
+    position: fixed;
+    right: 22px;
+    bottom: 76px;
+    width: 520px;
+    max-width: calc(100vw - 32px);
+    max-height: 76vh;
+    background-color: var(--main-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    z-index: 10002;
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.ws-drawer.open {
+    display: flex;
+}
+
+.ws-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.ws-title {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.ws-tabs {
+    display: flex;
+    gap: 6px;
+}
+
+.ws-tab {
+    background: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ws-tab.active {
+    background-color: #00adb5;
+    border-color: #00adb5;
+    color: #ffffff;
+}
+
+.ws-close {
+    background: transparent;
+    color: var(--text-color);
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.ws-body {
+    padding: 14px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.ws-pane {
+    display: none;
+}
+
+.ws-pane.active {
+    display: block;
+}
+
+.ws-log {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+    height: 250px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.ws-line {
+    margin-bottom: 8px;
+}
+
+.ws-line code {
+    background: rgba(0, 173, 181, 0.14);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+.ws-prompt {
+    color: #00adb5;
+    font-family: monospace;
+    font-weight: bold;
+    margin-right: 6px;
+}
+
+.ws-cmd-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ws-cmd-input {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.ws-send-btn,
+.ws-mini-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+.ws-tool-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.ws-file-btn {
+    background-color: rgba(0, 173, 181, 0.14);
+    color: #00adb5;
+    border: 1px solid rgba(0, 173, 181, 0.4);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ws-ghost-btn {
+    background: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.ws-hint {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.ws-inline-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.ws-input {
+    flex: 1;
+    min-width: 110px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-size: 13px;
+}
+
+.ws-num {
+    max-width: 110px;
+}
+
+.ws-result-box {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: rgba(0, 173, 181, 0.12);
+    border: 1px solid rgba(0, 173, 181, 0.35);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.ws-full {
+    flex-basis: 100%;
+}
+
+.ws-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ws-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    font-size: 13px;
+}
+
+.ws-sub {
+    display: block;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.ws-del-btn {
+    background: transparent;
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.4);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.ws-empty {
+    font-size: 13px;
+    opacity: 0.75;
+    padding: 8px 0;
+}
