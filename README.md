@@ -22,3 +22,6 @@ https://drive.google.com/file/d/1JGqJZlrAjApa92rSPnbCPx7S4O9ZpqHJ/view?usp=shari
 
 hafta7
 https://drive.google.com/file/d/1evnq0_3M3e_t6PDSXTMJINXENVBp4XEe/view?usp=drive_link
+
+hafta8
+https://drive.google.com/file/d/1JtC1YRQSIjkTBBqfTNeHjKJLL_NW_Jc7/view?usp=sharing
