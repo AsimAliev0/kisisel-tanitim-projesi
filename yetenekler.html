@@ -15,7 +15,7 @@
             <a href="yetenekler.html">Yeteneklerim</a>
             <a href="projeler.html">Projelerim</a>
             <a href="iletisim.html">İletişim</a>
-            <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+            <button type="button" class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
         </nav>
     </header>
 
@@ -84,6 +84,24 @@
         let activeSkillFilter = 'Tümü';
         let selectedSkillId = skills[0].id;
 
+        function bindDynamicSkillTilt() {
+            const cards = skillsContainer.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotateY = (x * 6).toFixed(2);
+                    const rotateX = (-y * 6).toFixed(2);
+                    card.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    card.style.transform = '';
+                });
+            });
+        }
+
         function renderSkills() {
             const filteredSkills = activeSkillFilter === 'Tümü'
                 ? skills
@@ -113,7 +131,13 @@
                 `;
             }).join('');
 
+            bindDynamicSkillTilt();
             renderSkillDetail();
+        }
+
+        function openLinkedProject(projectTitle) {
+            localStorage.setItem('asim_open_project', projectTitle);
+            window.location.href = 'projeler.html';
         }
 
         function renderSkillDetail() {
@@ -129,7 +153,10 @@
                     <span class="badge">${current.levelName} (%${current.percent})</span>
                 </div>
                 <p>${current.note}</p>
-                <p class="sample-project-line"><strong>Örnek Proje:</strong> ${current.sampleProject}</p>
+                <p class="sample-project-line">
+                    <strong>Örnek Proje:</strong>
+                    <a href="projeler.html" onclick="event.preventDefault(); openLinkedProject('${current.sampleProject.replace(/'/g, "\\'")}')">${current.sampleProject}</a>
+                </p>
             `;
         }
 

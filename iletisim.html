@@ -15,7 +15,7 @@
             <a href="yetenekler.html">Yeteneklerim</a>
             <a href="projeler.html">Projelerim</a>
             <a href="iletisim.html">İletişim</a>
-            <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+            <button type="button" class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
         </nav>
     </header>
 
@@ -44,6 +44,31 @@
         const statusBox = document.getElementById('form-status');
         const recipientEmail = 'ornek@ogrenci.ankara.edu.tr';
 
+        function escapeText(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function copyTextFallback(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve, reject) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                ok ? resolve() : reject();
+            });
+        }
+
         contactForm.addEventListener('submit', function (event) {
             event.preventDefault();
 
@@ -61,15 +86,36 @@
                 return;
             }
 
-            const subject = encodeURIComponent(`Web Sitesi İletişim: ${ad}`);
+            const subjectText = `Web Sitesi İletişim: ${ad}`;
+            const plainSummary = `Alıcı: ${recipientEmail}\nKonu: ${subjectText}\nGönderen: ${ad}\n\nMesaj:\n${mesaj}`;
+            const subject = encodeURIComponent(subjectText);
             const body = encodeURIComponent(`Ad: ${ad}\n\nMesaj:\n${mesaj}`);
             const mailtoLink = `mailto:${recipientEmail}?subject=${subject}&body=${body}`;
 
             statusBox.className = 'status-box status-success show';
             statusBox.innerHTML = `
-                <p><strong>Mesajınız hazırlandı / başarıyla iletildi.</strong> E-posta uygulamanız otomatik açılmazsa aşağıdaki bağlantıyı kullanabilirsiniz:</p>
-                <a class="mailto-link" href="${mailtoLink}">E-posta İstemcisinde Aç</a>
+                <p><strong>Mesaj özeti hazırlandı.</strong></p>
+                <div class="mail-summary">
+                    <div><strong>Alıcı:</strong> ${escapeText(recipientEmail)}</div>
+                    <div><strong>Konu:</strong> ${escapeText(subjectText)}</div>
+                    <pre class="mail-preview">${escapeText(mesaj)}</pre>
+                </div>
+                <div class="mail-actions">
+                    <a class="mailto-link" href="${mailtoLink}">E-posta İstemcisinde Aç</a>
+                    <button type="button" id="copy-mail-btn" class="btn btn-sm">Metni Kopyala</button>
+                    <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+                </div>
             `;
+
+            const copyBtn = document.getElementById('copy-mail-btn');
+            const copyFeedback = document.getElementById('copy-feedback');
+            copyBtn.addEventListener('click', function () {
+                copyTextFallback(plainSummary).then(() => {
+                    copyFeedback.textContent = 'Panoya kopyalandı.';
+                }).catch(() => {
+                    copyFeedback.textContent = 'Kopyalama başarısız oldu.';
+                });
+            });
 
             window.location.href = mailtoLink;
             contactForm.reset();

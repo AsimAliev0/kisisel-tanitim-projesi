@@ -28,6 +28,9 @@
         ]
     };
 
+    const projectCount = 5;
+    const skillCount = 4;
+
     let courses = JSON.parse(localStorage.getItem('asim_courses') || 'null') || [...defaultCourses];
     let budgetData = JSON.parse(localStorage.getItem('asim_budget') || 'null') || {
         limit: defaultBudget.limit,
@@ -107,6 +110,22 @@
         };
     }
 
+    function formatNow() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('tr-TR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        const dateStr = now.toLocaleDateString('tr-TR', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            weekday: 'short'
+        });
+        return { timeStr, dateStr };
+    }
+
     const launcher = document.createElement('button');
     launcher.type = 'button';
     launcher.className = 'ws-launcher';
@@ -126,6 +145,7 @@
                 <button type="button" class="ws-tab" data-tab="grades">Not Hesapla</button>
                 <button type="button" class="ws-tab" data-tab="budget">Bütçe</button>
             </div>
+            <div class="ws-clock" id="ws-clock" aria-live="off"></div>
             <button type="button" class="ws-close" id="ws-close">&times;</button>
         </div>
 
@@ -134,7 +154,7 @@
                 <div class="ws-log" id="ws-log"></div>
                 <form class="ws-cmd-form" id="ws-cmd-form">
                     <span class="ws-prompt">asim@web:~$</span>
-                    <input type="text" id="ws-cmd-input" class="ws-cmd-input" placeholder="help yazın veya komut girin..." autocomplete="off">
+                    <input type="text" id="ws-cmd-input" class="ws-cmd-input" placeholder="help yazın, Tab ile tamamlayın..." autocomplete="off">
                     <button type="submit" class="btn ws-send-btn">Çalıştır</button>
                 </form>
             </div>
@@ -190,11 +210,24 @@
     document.body.appendChild(drawer);
 
     const closeBtn = document.getElementById('ws-close');
-    const tabs = drawer.querySelectorAll('.ws-tab');
+    const clockEl = document.getElementById('ws-clock');
+    const tabs = drawer.querySelectorAll('.ws-tab[data-tab]');
     const panes = drawer.querySelectorAll('.ws-pane');
     const logEl = document.getElementById('ws-log');
     const cmdForm = document.getElementById('ws-cmd-form');
     const cmdInput = document.getElementById('ws-cmd-input');
+
+    function updateClock() {
+        const { timeStr, dateStr } = formatNow();
+        clockEl.textContent = `${timeStr} • ${dateStr}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const commandHistory = [];
+    let historyIndex = -1;
+    const knownCommands = ['help', 'istatistik', 'saat', 'not-hesapla', 'butce', 'theme', 'projeler', 'yetenekler', 'hakkimda', 'iletisim', 'clear'];
 
     function switchTab(tabName) {
         tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
@@ -225,6 +258,12 @@
 
     closeBtn.addEventListener('click', closeDrawer);
 
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) {
+            closeDrawer();
+        }
+    });
+
     tabs.forEach(tab => {
         tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
@@ -241,11 +280,24 @@
         appendLog(`
             <div><strong>Kullanılabilir Komutlar:</strong></div>
             <div><code>help</code> — Komut listesini gösterir</div>
+            <div><code>istatistik</code> — Ders, proje, yetenek ve bütçe özetini gösterir</div>
+            <div><code>saat</code> — Güncel saat ve tarihi gösterir</div>
             <div><code>not-hesapla</code> — Not hesaplayıcıyı açar veya özet basar (Örn: <code>not-hesapla 85 4 70 3</code>)</div>
             <div><code>butce</code> — Bütçe aracını açar veya özet basar (Örn: <code>butce limit 6000</code> veya <code>butce ekle yemek 120</code>)</div>
             <div><code>projeler</code>, <code>yetenekler</code>, <code>hakkimda</code>, <code>iletisim</code> — İlgili sayfaya gider</div>
             <div><code>theme</code> — Açık/Koyu temayı değiştirir</div>
             <div><code>clear</code> — Terminal ekranını temizler</div>
+        `);
+    }
+
+    function printStats() {
+        const gradeSum = calculateGradeSummary(courses);
+        const budgetSum = calculateBudgetSummary(budgetData);
+        appendLog(`
+            <div><strong>Sistem & Portföy Özeti:</strong></div>
+            <div>• Kayıtlı Proje: <strong>${projectCount}</strong> | Kayıtlı Yetenek: <strong>${skillCount}</strong></div>
+            <div>• Ders Sayısı: <strong>${courses.length}</strong> | Ort: <strong>${gradeSum.avgScore.toFixed(2)}</strong> | GNO: <strong>${gradeSum.weightedGpa.toFixed(2)}</strong></div>
+            <div>• Bütçe Kullanımı: <strong>${budgetSum.spent.toFixed(0)} / ${budgetSum.limit.toFixed(0)} TL</strong> (%<strong>${budgetSum.usagePercent.toFixed(0)}</strong>)</div>
         `);
     }
 
@@ -316,6 +368,9 @@
         const trimmed = raw.trim();
         if (!trimmed) return;
 
+        commandHistory.push(trimmed);
+        historyIndex = commandHistory.length;
+
         appendLog(`<span class="ws-prompt">asim@web:~$</span> ${escapeHtml(trimmed)}`, true);
 
         const parts = trimmed.split(/\s+/);
@@ -324,6 +379,11 @@
 
         if (cmd === 'help') {
             printHelp();
+        } else if (cmd === 'istatistik' || cmd === 'stats') {
+            printStats();
+        } else if (cmd === 'saat' || cmd === 'time') {
+            const { timeStr, dateStr } = formatNow();
+            appendLog(`Saat: <strong>${timeStr}</strong> • ${escapeHtml(dateStr)}`);
         } else if (cmd === 'clear') {
             logEl.innerHTML = '';
         } else if (cmd === 'theme') {
@@ -353,6 +413,38 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
     }
+
+    cmdInput.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowUp') {
+            if (!commandHistory.length) return;
+            e.preventDefault();
+            if (historyIndex > 0) {
+                historyIndex -= 1;
+            }
+            cmdInput.value = commandHistory[historyIndex] || '';
+        } else if (e.key === 'ArrowDown') {
+            if (!commandHistory.length) return;
+            e.preventDefault();
+            if (historyIndex < commandHistory.length - 1) {
+                historyIndex += 1;
+                cmdInput.value = commandHistory[historyIndex] || '';
+            } else {
+                historyIndex = commandHistory.length;
+                cmdInput.value = '';
+            }
+        } else if (e.key === 'Tab') {
+            const current = cmdInput.value.trim().toLowerCase();
+            if (!current || current.includes(' ')) return;
+            const matches = knownCommands.filter(c => c.startsWith(current));
+            if (matches.length === 1) {
+                e.preventDefault();
+                cmdInput.value = matches[0] + ' ';
+            } else if (matches.length > 1) {
+                e.preventDefault();
+                appendLog(`Olası komutlar: ${matches.map(m => `<code>${m}</code>`).join(' ')}`);
+            }
+        }
+    });
 
     cmdForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -593,7 +685,26 @@
         renderBudgetUI();
     });
 
-    appendLog('Hazır. Komutları görmek için <code>help</code> yazın veya üstteki sekmelerden <strong>Not Hesapla</strong> / <strong>Bütçe</strong> araçlarını kullanın.');
+    function initCardTilt() {
+        const cards = document.querySelectorAll('.card, .timeline-item');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', function (e) {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                const rotateY = (x * 6).toFixed(2);
+                const rotateX = (-y * 6).toFixed(2);
+                card.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+            });
+
+            card.addEventListener('mouseleave', function () {
+                card.style.transform = '';
+            });
+        });
+    }
+
+    appendLog('Hazır. Komutları görmek için <code>help</code> yazın veya <code>Tab</code> ile komut tamamlayın.');
     renderGradesUI();
     renderBudgetUI();
+    initCardTilt();
 })();

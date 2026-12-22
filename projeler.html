@@ -15,18 +15,20 @@
             <a href="yetenekler.html">Yeteneklerim</a>
             <a href="projeler.html">Projelerim</a>
             <a href="iletisim.html">İletişim</a>
-            <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+            <button type="button" class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
         </nav>
     </header>
 
     <main>
         <h2>Geliştirdiğim Projeler</h2>
         <div id="project-filters" class="filter-group">
-            <button class="filter-btn active" data-category="Tümü">Tümü</button>
-            <button class="filter-btn" data-category="C">C</button>
-            <button class="filter-btn" data-category="Python">Python</button>
-            <button class="filter-btn" data-category="Web">Web</button>
+            <button type="button" class="filter-btn active" data-category="Tümü">Tümü</button>
+            <button type="button" class="filter-btn" data-category="C">C</button>
+            <button type="button" class="filter-btn" data-category="Python">Python</button>
+            <button type="button" class="filter-btn" data-category="Web">Web</button>
         </div>
+
+        <input type="search" id="project-search" class="form-control" placeholder="Proje adı, teknoloji veya anahtar kelime ara...">
 
         <div id="projects-grid" class="card-grid"></div>
     </main>
@@ -89,6 +91,7 @@
 
         const projectsGrid = document.getElementById('projects-grid');
         const filterButtons = document.querySelectorAll('#project-filters .filter-btn');
+        const searchInput = document.getElementById('project-search');
         const detailModal = document.getElementById('project-detail-modal');
         const closeModalBtn = document.getElementById('close-project-modal');
         const modalBadge = document.getElementById('modal-project-badge');
@@ -98,11 +101,40 @@
         const modalNotes = document.getElementById('modal-project-notes');
 
         let activeCategory = 'Tümü';
+        let searchQuery = '';
+
+        function bindDynamicCardTilt() {
+            const cards = projectsGrid.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotateY = (x * 6).toFixed(2);
+                    const rotateX = (-y * 6).toFixed(2);
+                    card.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    card.style.transform = '';
+                });
+            });
+        }
 
         function renderProjects() {
-            const filtered = activeCategory === 'Tümü'
-                ? projects
-                : projects.filter(item => item.category === activeCategory);
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = projects.filter(item => {
+                const categoryMatch = activeCategory === 'Tümü' || item.category === activeCategory;
+                if (!categoryMatch) return false;
+                if (!q) return true;
+                const haystack = `${item.title} ${item.category} ${item.shortDesc} ${item.details} ${item.tech.join(' ')}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            if (!filtered.length) {
+                projectsGrid.innerHTML = '<div class="card"><p>Arama kriterine uygun proje bulunamadı.</p></div>';
+                return;
+            }
 
             projectsGrid.innerHTML = filtered.map(project => `
                 <article class="card project-card">
@@ -117,6 +149,8 @@
                     <button type="button" class="btn btn-sm" onclick="openProjectModal(${project.id})">Detayları Gör</button>
                 </article>
             `).join('');
+
+            bindDynamicCardTilt();
         }
 
         function openProjectModal(projectId) {
@@ -147,6 +181,11 @@
             });
         });
 
+        searchInput.addEventListener('input', function () {
+            searchQuery = searchInput.value;
+            renderProjects();
+        });
+
         closeModalBtn.addEventListener('click', closeProjectModal);
 
         detailModal.addEventListener('click', (e) => {
@@ -162,6 +201,15 @@
         });
 
         renderProjects();
+
+        const targetProjectTitle = localStorage.getItem('asim_open_project');
+        if (targetProjectTitle) {
+            localStorage.removeItem('asim_open_project');
+            const matched = projects.find(p => p.title.toLowerCase() === targetProjectTitle.toLowerCase());
+            if (matched) {
+                openProjectModal(matched.id);
+            }
+        }
     </script>
 </body>
 </html>
